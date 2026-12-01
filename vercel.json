@@ -39,7 +39,7 @@
   "redirects": [
     {
       "source": "/v-test/:code",
-      "destination": "https://script.google.com/macros/s/AKfycbwgVhBd0alH-Hkz3f_seNvwUb_zCZr3S4DMZrhf0KDoKBTpwuzIjTkn4RQ5TWTiZ6fh/exec?c=:code",
+      "destination": "https://script.google.com/macros/s/AKfycbwgVhBd0alH-Hkz3f_seNvwUb_zCZr3S4DMZrhf0KDoKBTpwuzIjTkn4RQ5TWTiZ6fh/exec?code=:code",
       "permanent": false
     },
     {

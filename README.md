@@ -46,7 +46,7 @@ Every certificate QR code points to `https://dhsudr10.axiomaip.com/v/<code>`, so
 
 ```json
 "redirects": [
-  { "source": "/v/:code", "destination": "https://script.google.com/macros/s/<VERIFY_DEPLOYMENT_ID>/exec?c=:code", "permanent": false },
+  { "source": "/v/:code", "destination": "https://script.google.com/macros/s/<VERIFY_DEPLOYMENT_ID>/exec?code=:code", "permanent": false },
   { "source": "/v", "destination": "https://script.google.com/macros/s/<VERIFY_DEPLOYMENT_ID>/exec", "permanent": false }
 ]
 ```
