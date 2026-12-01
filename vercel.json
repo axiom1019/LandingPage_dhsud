@@ -39,22 +39,22 @@
   "redirects": [
     {
       "source": "/v/:code",
-      "destination": "https://script.google.com/macros/s/AKfycbwc_1owCrDUlmp2AZ0nOlhb5mKTLsqus2cY3CfwS1ykqlihKV17Ccz_rQjE_ASUgHitBw/exec?code=:code",
+      "destination": "https://script.google.com/a/macros/dhsud.gov.ph/s/AKfycbwc_1owCrDUlmp2AZ0nOlhb5mKTLsqus2cY3CfwS1ykqlihKV17Ccz_rQjE_ASUgHitBw/exec?code=:code",
       "permanent": false
     },
     {
       "source": "/v",
-      "destination": "https://script.google.com/macros/s/AKfycbwc_1owCrDUlmp2AZ0nOlhb5mKTLsqus2cY3CfwS1ykqlihKV17Ccz_rQjE_ASUgHitBw/exec",
+      "destination": "https://script.google.com/a/macros/dhsud.gov.ph/s/AKfycbwc_1owCrDUlmp2AZ0nOlhb5mKTLsqus2cY3CfwS1ykqlihKV17Ccz_rQjE_ASUgHitBw/exec",
       "permanent": false
     },
     {
       "source": "/v-test/:code",
-      "destination": "https://script.google.com/macros/s/AKfycbwgVhBd0alH-Hkz3f_seNvwUb_zCZr3S4DMZrhf0KDoKBTpwuzIjTkn4RQ5TWTiZ6fh/exec?code=:code",
+      "destination": "https://script.google.com/a/macros/dhsud.gov.ph/s/AKfycbwgVhBd0alH-Hkz3f_seNvwUb_zCZr3S4DMZrhf0KDoKBTpwuzIjTkn4RQ5TWTiZ6fh/exec?code=:code",
       "permanent": false
     },
     {
       "source": "/v-test",
-      "destination": "https://script.google.com/macros/s/AKfycbwgVhBd0alH-Hkz3f_seNvwUb_zCZr3S4DMZrhf0KDoKBTpwuzIjTkn4RQ5TWTiZ6fh/exec",
+      "destination": "https://script.google.com/a/macros/dhsud.gov.ph/s/AKfycbwgVhBd0alH-Hkz3f_seNvwUb_zCZr3S4DMZrhf0KDoKBTpwuzIjTkn4RQ5TWTiZ6fh/exec",
       "permanent": false
     }
   ]
