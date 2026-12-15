@@ -54,3 +54,17 @@ Every certificate QR code points to `https://dhsudr10.axiomaip.com/v/<code>`, so
 Keep the redirects temporary (not permanent), so browsers don't cache the old address after a move.
 
 Staging (test) verify app is already forwarded at `/v-test/<code>`; test QR codes use that address (staff app Settings → QR address `https://dhsudr10.axiomaip.com/v-test/`). Production gets `/v/` when it is deployed.
+
+## PACDO Kiosk (/kiosk)
+`kiosk.html` is the Walk-in Client E-Logbook form for the PACDO kiosk laptop, served at `https://dhsudr10.axiomaip.com/kiosk`. It is not linked from the landing page.
+
+It is hosted here, not inside Apps Script, because Google's Apps Script page frame does not grant camera permission, so a webcam can't open there. The page sends each visit to the existing Apps Script web app, which saves the photo and signature to Drive and adds a row to the "Responses" tab of the Walk-in Client E-Logbook sheet, in the same 16 columns as before.
+
+- `kiosk-backend/Code.gs`: the Apps Script code (paste over `Code.gs` in the "Walk-in Client PACDO" script, then Deploy > Manage deployments > edit > New version; keep Execute as Me, access Anyone). Not deployed to Vercel (`.vercelignore`).
+- Service and region lists: edit `SERVICES` and `REGIONS` near the top of the script in `kiosk.html`.
+- The save address is `SAVE_URL` in `kiosk.html`.
+- `vercel.json` gives `/kiosk` its own headers: camera allowed for this page only, and network calls only to Apps Script.
+
+On the kiosk laptop, open the page in Chrome or Edge and click Allow when it asks for the camera. If there are two cameras, a picker appears under the photo and the choice is remembered.
+
+Small-scale note: Apps Script suits one kiosk. For more kiosks or offices, move the backend to the office server.
