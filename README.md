@@ -56,7 +56,7 @@ Keep the redirects temporary (not permanent), so browsers don't cache the old ad
 Staging (test) verify app is already forwarded at `/v-test/<code>`; test QR codes use that address (staff app Settings → QR address `https://dhsudr10.axiomaip.com/v-test/`). Production gets `/v/` when it is deployed.
 
 ## PACDO Kiosk (/kiosk)
-`kiosk.html` is the Walk-in Client E-Logbook form for the PACDO kiosk laptop, served at `https://dhsudr10.axiomaip.com/kiosk`. It is not linked from the landing page.
+`kiosk.html` is the Walk-in Client E-Logbook form for the PACDO kiosk laptop, served at `https://dhsudr10.axiomaip.com/kiosk`. It is listed in the landing page services as "PACDO Kiosk".
 
 It is hosted here, not inside Apps Script, because Google's Apps Script page frame does not grant camera permission, so a webcam can't open there. The page sends each visit to the existing Apps Script web app, which saves the photo and signature to Drive and adds a row to the "Responses" tab of the Walk-in Client E-Logbook sheet, in the same 16 columns as before.
 
