@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="fil">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PACDO Kiosk · Walk-in Client E-Logbook · DHSUD Region 10</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#1e3a8a">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="preload" href="assets/fonts/public-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/public-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face { font-family: "Public Sans"; src: url("assets/fonts/public-sans-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "Public Sans"; src: url("assets/fonts/public-sans-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+    :root {
+      --navy: #1e3a8a; --navy-deep: #172554; --navy-hover: #1e40af; --navy-tint: #eff6ff;
+      --red: #b91c1c; --red-tint: #fef2f2; --focus: #1d4ed8;
+      --ink: #0f172a; --label: #334155; --muted: #475569; --line: #cbd5e1; --line-soft: #e2e8f0;
+      --mist: #f8fafc; --white: #fff; --ok: #166534; --ok-tint: #dcfce7;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 18px; line-height: 1.5; color: var(--ink); background: var(--mist); }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+    header { background: var(--white); border-bottom: 4px solid var(--red); }
+    header .wrap { display: flex; align-items: center; gap: 16px; padding-block: 16px; }
+    header img { width: 64px; height: 64px; flex: none; }
+    .agency { flex: 1; line-height: 1.25; }
+    .agency small { display: block; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+    .agency strong { display: block; font-size: 20px; color: var(--navy); }
+    .agency span { font-size: 14px; color: var(--muted); font-style: italic; }
+    .clock { text-align: right; font-size: 14px; color: var(--muted); }
+    .clock b { display: block; font-size: 22px; color: var(--navy); font-variant-numeric: tabular-nums; }
+    .banner { background: var(--navy); color: var(--white); }
+    .banner .wrap { padding-block: 14px; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+    .banner h1 { margin: 0; font-size: 26px; letter-spacing: .02em; }
+    .banner p { margin: 0; font-size: 16px; opacity: .9; }
+
+    main { padding-block: 24px 48px; }
+    .card { background: var(--white); border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 24px; margin-bottom: 20px; }
+    .card h2 { margin: 0 0 4px; font-size: 21px; color: var(--navy); display: flex; gap: 10px; align-items: center; }
+    .card h2 .n { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--navy); color: var(--white); font-size: 16px; flex: none; }
+    .card .hint { margin: 0 0 16px; color: var(--muted); font-size: 15px; }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 24px; }
+    .full { grid-column: 1 / -1; }
+    .field label, .field legend { display: block; font-weight: 700; color: var(--label); margin-bottom: 6px; font-size: 17px; }
+    .field label .en, .field legend .en { font-weight: 400; color: var(--muted); font-size: 14px; }
+    .field .req { color: var(--red); }
+    fieldset.field { border: 0; margin: 0; padding: 0; min-width: 0; }
+    input[type=text], input[type=tel], input[type=email], input[type=number], select, textarea {
+      width: 100%; font: inherit; font-size: 18px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--white); color: var(--ink);
+    }
+    textarea { resize: vertical; min-height: 84px; }
+    select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 40px; }
+    .field.bad input, .field.bad select, .field.bad textarea, .field.bad .choices { border-color: var(--red); box-shadow: 0 0 0 1px var(--red); }
+    .err { display: none; color: var(--red); font-size: 15px; margin-top: 4px; }
+    .field.bad .err { display: block; }
+    .note { font-size: 14px; color: var(--muted); margin-top: 4px; }
+
+    .choices { display: flex; flex-wrap: wrap; gap: 10px; border-radius: 8px; }
+    .choices label { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 10px 16px; border: 1px solid var(--line); border-radius: 999px; font-weight: 400; cursor: pointer; background: var(--white); font-size: 17px; color: var(--ink); }
+    .choices input { width: 20px; height: 20px; margin: 0; accent-color: var(--navy); }
+    .choices label:has(input:checked) { border-color: var(--navy); background: var(--navy-tint); font-weight: 700; }
+    .pill { display: inline-block; padding: 10px 16px; border-radius: 999px; background: var(--mist); border: 1px dashed var(--line); color: var(--muted); font-size: 17px; }
+    .pill.yes { background: var(--ok-tint); color: var(--ok); border: 1px solid #86efac; font-weight: 700; }
+
+    .media { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .stage { position: relative; aspect-ratio: 4 / 3; background: #0f172a; border-radius: 8px; overflow: hidden; display: grid; place-items: center; }
+    .stage video, .stage img { width: 100%; height: 100%; object-fit: cover; }
+    .stage video { transform: scaleX(-1); }
+    .stage .msg { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px; color: #e2e8f0; font-size: 16px; }
+    .stage .msg[hidden] { display: none; }
+    .count { position: absolute; inset: 0; display: grid; place-items: center; font-size: 96px; font-weight: 700; color: var(--white); text-shadow: 0 2px 12px rgba(0,0,0,.6); pointer-events: none; }
+    .sigbox { position: relative; aspect-ratio: 4 / 3; border: 2px dashed var(--line); border-radius: 8px; background: var(--white); touch-action: none; }
+    .sigbox canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+    .sigbox .line { position: absolute; left: 8%; right: 8%; bottom: 22%; border-bottom: 1px solid var(--line); pointer-events: none; }
+    .sigbox .ph { position: absolute; left: 8%; bottom: calc(22% + 6px); color: #94a3b8; font-size: 15px; pointer-events: none; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; align-items: center; }
+    button, .btn { font: inherit; font-size: 17px; font-weight: 700; padding: 11px 18px; border-radius: 8px; border: 1px solid var(--navy); background: var(--white); color: var(--navy); cursor: pointer; }
+    button.primary { background: var(--navy); color: var(--white); }
+    button.primary:hover { background: var(--navy-hover); }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    .link { border: 0; background: none; padding: 0; font-weight: 400; text-decoration: underline; font-size: 15px; color: var(--navy); }
+    select.cams { width: auto; font-size: 15px; padding: 8px 36px 8px 10px; }
+
+    .consent { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; }
+    .consent input { width: 24px; height: 24px; flex: none; margin-top: 2px; accent-color: var(--navy); }
+    .submit { width: 100%; font-size: 21px; padding: 16px; }
+    .alert { background: var(--red-tint); border: 1px solid #fecaca; color: var(--red); border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; display: none; }
+    .alert.on { display: block; }
+
+    .done { position: fixed; inset: 0; background: rgba(15, 23, 42, .7); display: none; place-items: center; z-index: 20; padding: 20px; }
+    .done.on { display: grid; }
+    .done .box { background: var(--white); border-radius: 14px; max-width: 520px; width: 100%; padding: 36px; text-align: center; }
+    .done .tick { width: 72px; height: 72px; border-radius: 50%; background: var(--ok-tint); color: var(--ok); display: grid; place-items: center; margin: 0 auto 12px; font-size: 40px; font-weight: 700; }
+    .done h2 { margin: 0 0 8px; color: var(--navy); }
+    .done p { margin: 0 0 16px; color: var(--muted); }
+
+    footer { background: var(--navy-deep); color: #cbd5e1; font-size: 14px; text-align: center; padding: 16px; }
+    .hp { position: absolute; left: -9999px; }
+
+    @media (max-width: 760px) {
+      body { font-size: 17px; }
+      .grid, .media { grid-template-columns: 1fr; }
+      header .wrap { flex-wrap: wrap; }
+      .clock { width: 100%; text-align: left; }
+      .banner h1 { font-size: 22px; }
+      .card { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <img src="assets/seal.png" alt="DHSUD seal" width="64" height="64">
+      <div class="agency">
+        <small>Republic of the Philippines</small>
+        <strong>Department of Human Settlements and Urban Development</strong>
+        <span>Region 10 · Northern Mindanao</span>
+      </div>
+      <div class="clock" aria-live="off"><b id="clock-time">&nbsp;</b><span id="clock-date"></span></div>
+    </div>
+  </header>
+  <div class="banner">
+    <div class="wrap">
+      <h1>PACDO KIOSK</h1>
+      <p>Walk-in Client E-Logbook · Talaan ng mga Bisita</p>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <form id="kiosk" novalidate autocomplete="off">
+      <div class="alert" id="alert" role="alert"></div>
+
+      <section class="card" aria-labelledby="s1">
+        <h2 id="s1"><span class="n">1</span> Impormasyon mo <span class="en" style="font-weight:400;color:var(--muted);font-size:15px">Your details</span></h2>
+        <p class="hint">Ang may <span style="color:var(--red)">*</span> ay kailangang sagutan.</p>
+        <div class="grid">
+          <div class="field full" data-f="name">
+            <label for="name">Buong Pangalan <span class="en">Full name</span> <span class="req">*</span></label>
+            <input type="text" id="name" maxlength="120" autocapitalize="words" required>
+            <div class="err">Pakisulat ang iyong buong pangalan.</div>
+          </div>
+          <div class="field" data-f="contact">
+            <label for="contact">Numero ng Telepono <span class="en">Mobile number</span> <span class="req">*</span></label>
+            <input type="tel" id="contact" inputmode="numeric" maxlength="16" placeholder="09XX XXX XXXX" required>
+            <div class="err">Pakilagay ang 11-digit na numero, hal. 0917 123 4567.</div>
+          </div>
+          <div class="field" data-f="email">
+            <label for="email">Email <span class="en">optional / kung mayroon</span></label>
+            <input type="email" id="email" maxlength="120" inputmode="email" placeholder="pangalan@gmail.com">
+            <div class="err">Mukhang mali ang email. Iwanang blangko kung wala.</div>
+          </div>
+          <div class="field" data-f="age">
+            <label for="age">Edad <span class="en">Age</span> <span class="req">*</span></label>
+            <input type="number" id="age" inputmode="numeric" min="1" max="120" required>
+            <div class="err">Pakilagay ang edad (1 hanggang 120).</div>
+          </div>
+          <div class="field">
+            <label>Senior Citizen</label>
+            <span class="pill" id="senior-pill">Batay sa edad</span>
+            <div class="note">Awtomatiko: Oo kung 60 pataas.</div>
+          </div>
+          <fieldset class="field" data-f="gender">
+            <legend>Kasarian <span class="en">Sex</span> <span class="req">*</span></legend>
+            <div class="choices">
+              <label><input type="radio" name="gender" value="Lalaki"> Lalaki</label>
+              <label><input type="radio" name="gender" value="Babae"> Babae</label>
+              <label><input type="radio" name="gender" value="Mas pipiliing huwag sabihin"> Huwag nang sabihin</label>
+            </div>
+            <div class="err">Pumili ng isa.</div>
+          </fieldset>
+          <fieldset class="field" data-f="pwd">
+            <legend>Person with Disability (PWD) <span class="req">*</span></legend>
+            <div class="choices">
+              <label><input type="radio" name="pwd" value="Oo"> Oo</label>
+              <label><input type="radio" name="pwd" value="Hindi"> Hindi</label>
+            </div>
+            <div class="err">Pumili ng isa.</div>
+          </fieldset>
+          <fieldset class="field full" data-f="clientType">
+            <legend>Uri ng Kliyente <span class="en">Client type</span> <span class="req">*</span></legend>
+            <div class="choices">
+              <label><input type="radio" name="clientType" value="Mamamayan"> Mamamayan <span class="en" style="color:var(--muted);font-size:14px">(Citizen)</span></label>
+              <label><input type="radio" name="clientType" value="Negosyo"> Negosyo <span class="en" style="color:var(--muted);font-size:14px">(Business)</span></label>
+              <label><input type="radio" name="clientType" value="Gobyerno"> Gobyerno <span class="en" style="color:var(--muted);font-size:14px">(Government)</span></label>
+            </div>
+            <div class="err">Pumili ng isa.</div>
+          </fieldset>
+          <div class="field full" data-f="region">
+            <label for="region">Rehiyon kung saan ka nakatira <span class="en">Region where you live</span> <span class="req">*</span></label>
+            <select id="region" required></select>
+            <div class="err">Pumili ng rehiyon.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="s2">
+        <h2 id="s2"><span class="n">2</span> Pakay ng pagbisita <span class="en" style="font-weight:400;color:var(--muted);font-size:15px">Purpose of visit</span></h2>
+        <div class="grid">
+          <div class="field full" data-f="transactionType">
+            <label for="transactionType">Uri ng Transaksyon o Serbisyo <span class="en">Service</span> <span class="req">*</span></label>
+            <select id="transactionType" required></select>
+            <div class="err">Pumili ng serbisyo.</div>
+          </div>
+          <div class="field full" data-f="transactionOther" id="other-wrap" hidden>
+            <label for="transactionOther">Isulat ang serbisyo <span class="req">*</span></label>
+            <input type="text" id="transactionOther" maxlength="100">
+            <div class="err">Pakisulat kung anong serbisyo.</div>
+          </div>
+          <div class="field full" data-f="purpose">
+            <label for="purpose">Detalye ng pakay <span class="en">Details, e.g. name of HOA, project or case</span> <span class="req">*</span></label>
+            <textarea id="purpose" maxlength="300" rows="2" required></textarea>
+            <div class="err">Pakisulat nang maikli ang iyong pakay.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="s3">
+        <h2 id="s3"><span class="n">3</span> Larawan at Lagda <span class="en" style="font-weight:400;color:var(--muted);font-size:15px">Photo and signature</span></h2>
+        <div class="media">
+          <div class="field" data-f="photo">
+            <label>Larawan <span class="en">Photo</span> <span class="req">*</span></label>
+            <div class="stage">
+              <video id="video" autoplay muted playsinline></video>
+              <img id="shot" alt="Kuha mong larawan" hidden>
+              <div class="msg" id="cam-msg">Binubuksan ang camera…</div>
+              <div class="count" id="count" hidden></div>
+            </div>
+            <div class="row">
+              <button type="button" class="primary" id="snap" disabled>Kuhanan ng Larawan</button>
+              <button type="button" id="retake" hidden>Ulitin</button>
+              <button type="button" id="cam-retry" hidden>Subukang buksan ulit ang camera</button>
+              <select class="cams" id="cams" hidden aria-label="Piliin ang camera"></select>
+            </div>
+            <div class="err">Kailangan ng larawan. Pindutin ang "Kuhanan ng Larawan".</div>
+          </div>
+          <div class="field" data-f="signature">
+            <label>Lagda <span class="en">Signature</span> <span class="req">*</span></label>
+            <div class="sigbox"><canvas id="sig"></canvas><div class="line"></div><div class="ph" id="sig-ph">Pumirma rito</div></div>
+            <div class="row">
+              <button type="button" id="sig-clear">Burahin</button>
+              <label class="link" for="sig-file" style="cursor:pointer">o i-upload ang larawan ng lagda</label>
+              <input type="file" id="sig-file" accept="image/*" hidden>
+            </div>
+            <div class="err">Kailangan ng lagda.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="field" data-f="consent">
+          <label class="consent"><input type="checkbox" id="consent"> <span>Pinapayagan ko ang DHSUD Region 10 na itala at gamitin ang aking impormasyon, larawan at lagda para lamang sa talaan ng mga bisita at pagpapabuti ng serbisyo, alinsunod sa Data Privacy Act of 2012 (RA 10173).</span></label>
+          <div class="err">Kailangan ang iyong pahintulot bago magsumite.</div>
+        </div>
+        <input type="text" class="hp" id="website" tabindex="-1" aria-hidden="true">
+        <div class="row" style="margin-top:20px">
+          <button type="submit" class="primary submit" id="submit">Isumite <span class="en" style="font-weight:400">· Submit</span></button>
+        </div>
+      </section>
+    </form>
+  </main>
+
+  <div class="done" id="done" role="dialog" aria-modal="true" aria-labelledby="done-h">
+    <div class="box">
+      <div class="tick" aria-hidden="true">✓</div>
+      <h2 id="done-h">Salamat! Naitala na ang iyong pagbisita.</h2>
+      <p>Thank you. Please proceed to the counter.</p>
+      <p><small id="done-count"></small></p>
+      <button type="button" class="primary" id="next">Susunod na bisita</button>
+    </div>
+  </div>
+
+  <footer>© DHSUD Region 10 · Public Assistance and Complaints Desk Office (PACDO)</footer>
+
+  <script>
+  (function () {
+    "use strict";
+
+    // ---- Settings -------------------------------------------------------
+    // Apps Script web app that saves to the "Walk-in Client E-Logbook" sheet.
+    // Deploy with: Execute as Me, Who has access: Anyone.
+    var SAVE_URL = "https://script.google.com/macros/s/AKfycbzql_ygVF4HYn_h_EWKRT1jrZTSdrE_rfb0Tlun9YAbyTzuRDYsCM54vGrWWnrVzLnO9A/exec";
+    var SENIOR_AGE = 60;
+    var IDLE_RESET_MS = 3 * 60 * 1000;  // clear an abandoned form after 3 minutes
+    var DONE_RESET_MS = 8000;           // thank-you screen stays this long
+    var DEFAULT_REGION = "Region X - Northern Mindanao";
+    var REGIONS = [
+      "Region X - Northern Mindanao", "Region I - Ilocos", "Region II - Cagayan Valley", "Region III - Central Luzon",
+      "Region IV-A - CALABARZON", "MIMAROPA", "Region V - Bicol", "Region VI - Western Visayas",
+      "Region VII - Central Visayas", "Negros Island Region", "Region VIII - Eastern Visayas",
+      "Region IX - Zamboanga Peninsula", "Region XI - Davao", "Region XII - SOCCSKSARGEN", "Region XIII - Caraga",
+      "BARMM", "CAR - Cordillera", "NCR - Metro Manila", "Abroad / Ibang bansa"
+    ];
+    // Edit this list to match the office's services. "Iba pa" opens a text box.
+    var SERVICES = [
+      "LS / Exemption - aplikasyon o pagsumite ng requirements",
+      "Certificate of Registration / License to Sell (CR/LS)",
+      "Real Estate Service (RES) - aplikasyon o renewal",
+      "HOA - pagsumite ng dokumento (registration, election report, iba pa)",
+      "HOA - konsultasyon o reklamo",
+      "Reklamo laban sa developer / refund",
+      "Pagkuha (claim) ng sertipiko o dokumento",
+      "Pagsumite ng sulat o dokumento",
+      "Inquiry / Konsultasyon",
+      "Follow-up ng aplikasyon o kaso",
+      "Iba pa"
+    ];
+
+    // ---- Helpers --------------------------------------------------------
+    var $ = function (id) { return document.getElementById(id); };
+    var form = $("kiosk");
+    function fill(sel, items, placeholder, selected) {
+      sel.innerHTML = "";
+      if (placeholder) { var p = new Option(placeholder, ""); p.disabled = true; p.selected = !selected; sel.add(p); }
+      items.forEach(function (t) { var o = new Option(t, t); if (t === selected) o.selected = true; sel.add(o); });
+    }
+    fill($("region"), REGIONS, null, DEFAULT_REGION);
+    fill($("transactionType"), SERVICES, "Pumili…");
+
+    function radio(name) { var r = form.querySelector('input[name="' + name + '"]:checked'); return r ? r.value : ""; }
+    function setBad(key, bad) { var f = form.querySelector('[data-f="' + key + '"]'); if (f) f.classList.toggle("bad", !!bad); return !bad; }
+    function normPhone(v) {
+      var d = (v || "").replace(/\D/g, "");
+      if (d.length === 12 && d.indexOf("63") === 0) d = "0" + d.slice(2);
+      if (d.length === 10 && d.charAt(0) === "9") d = "0" + d;
+      return /^09\d{9}$/.test(d) ? d : "";
+    }
+
+    // ---- Clock ----------------------------------------------------------
+    function tick() {
+      var now = new Date();
+      $("clock-time").textContent = now.toLocaleTimeString("en-PH", { hour: "numeric", minute: "2-digit", second: "2-digit", hour12: true, timeZone: "Asia/Manila" });
+      $("clock-date").textContent = now.toLocaleDateString("en-PH", { weekday: "long", year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Manila" });
+    }
+    tick(); setInterval(tick, 1000);
+
+    // ---- Senior from age ------------------------------------------------
+    function senior() {
+      var a = parseInt($("age").value, 10);
+      var pill = $("senior-pill");
+      if (!a) { pill.textContent = "Batay sa edad"; pill.className = "pill"; return ""; }
+      var yes = a >= SENIOR_AGE;
+      pill.textContent = yes ? "Oo" : "Hindi"; pill.className = "pill" + (yes ? " yes" : "");
+      return yes ? "Oo" : "Hindi";
+    }
+    $("age").addEventListener("input", senior);
+    $("transactionType").addEventListener("change", function () {
+      var other = this.value === "Iba pa";
+      $("other-wrap").hidden = !other;
+      if (other) $("transactionOther").focus();
+    });
+
+    // ---- Camera ---------------------------------------------------------
+    var video = $("video"), shot = $("shot"), camMsg = $("cam-msg");
+    var stream = null, photo = "";
+    function camMessage(text, retry) {
+      camMsg.textContent = text; camMsg.hidden = !text;
+      $("cam-retry").hidden = !retry; $("snap").disabled = !!text;
+    }
+    function stopCam() { if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; } }
+    function startCam(deviceId) {
+      stopCam();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        camMessage("Hindi suportado ng browser na ito ang camera. Gamitin ang Google Chrome o Microsoft Edge.", false); return;
+      }
+      if (!window.isSecureContext) { camMessage("Kailangang buksan ang page sa https:// para gumana ang camera.", false); return; }
+      camMessage("Binubuksan ang camera…", false);
+      var v = { width: { ideal: 1280 }, height: { ideal: 720 } };
+      if (deviceId) v.deviceId = { exact: deviceId }; else v.facingMode = "user";
+      navigator.mediaDevices.getUserMedia({ video: v, audio: false }).then(function (s) {
+        stream = s; video.srcObject = s;
+        return video.play().catch(function () {});
+      }).then(function () {
+        if (!stream) return;
+        var ready = function () { if (video.videoWidth) camMessage("", false); };
+        if (video.readyState >= 2) ready(); else video.addEventListener("loadeddata", ready, { once: true });
+        listCams();
+      }).catch(function (err) {
+        var n = err && err.name;
+        if (n === "NotAllowedError" || n === "SecurityError")
+          camMessage("Naka-block ang camera. I-click ang camera icon sa address bar, piliin ang \"Allow\", saka pindutin ang Subukan ulit.", true);
+        else if (n === "NotFoundError" || n === "OverconstrainedError")
+          camMessage("Walang nakitang camera. Siguraduhing nakakabit ang webcam.", true);
+        else if (n === "NotReadableError" || n === "AbortError")
+          camMessage("Ginagamit ng ibang app ang camera (hal. Zoom o ibang tab). Isara iyon, saka pindutin ang Subukan ulit.", true);
+        else camMessage("Hindi mabuksan ang camera (" + (n || "error") + ").", true);
+      });
+    }
+    function listCams() {
+      navigator.mediaDevices.enumerateDevices().then(function (ds) {
+        var cams = ds.filter(function (d) { return d.kind === "videoinput"; });
+        var sel = $("cams");
+        if (cams.length < 2) { sel.hidden = true; return; }
+        var current = stream && stream.getVideoTracks()[0] && stream.getVideoTracks()[0].getSettings().deviceId;
+        sel.innerHTML = "";
+        cams.forEach(function (c, i) { var o = new Option(c.label || ("Camera " + (i + 1)), c.deviceId); if (c.deviceId === current) o.selected = true; sel.add(o); });
+        sel.hidden = false;
+      }).catch(function () {});
+    }
+    $("cams").addEventListener("change", function () { try { localStorage.setItem("kioskCam", this.value); } catch (e) {} startCam(this.value); });
+    $("cam-retry").addEventListener("click", function () { startCam(savedCam()); });
+    function savedCam() { try { return localStorage.getItem("kioskCam") || ""; } catch (e) { return ""; } }
+
+    function capture() {
+      if (!video.videoWidth) { camMessage("Hindi pa handa ang camera. Subukan ulit.", true); return; }
+      var w = Math.min(800, video.videoWidth), h = Math.round(w * video.videoHeight / video.videoWidth);
+      var c = document.createElement("canvas"); c.width = w; c.height = h;
+      var ctx = c.getContext("2d");
+      ctx.drawImage(video, 0, 0, w, h);
+      photo = c.toDataURL("image/jpeg", 0.85);
+      if (photo.length < 1000) { photo = ""; camMessage("Walang nakuhang larawan. Subukan ulit.", true); return; }
+      shot.src = photo; shot.hidden = false; video.hidden = true;
+      $("snap").hidden = true; $("retake").hidden = false; setBad("photo", false);
+    }
+    $("snap").addEventListener("click", function () {
+      var n = 3, el = $("count"); el.hidden = false; el.textContent = n; $("snap").disabled = true;
+      var t = setInterval(function () {
+        n -= 1;
+        if (n > 0) { el.textContent = n; return; }
+        clearInterval(t); el.hidden = true; $("snap").disabled = false; capture();
+      }, 800);
+    });
+    function retake() {
+      photo = ""; shot.hidden = true; shot.removeAttribute("src"); video.hidden = false;
+      $("snap").hidden = false; $("retake").hidden = true;
+    }
+    $("retake").addEventListener("click", retake);
+
+    // ---- Signature pad (mouse, touch screen, or a pen tablet) -----------
+    var sig = $("sig"), sctx = sig.getContext("2d"), drawing = false, signed = false, last = null;
+    function sizeSig() {
+      var r = sig.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+      var keep = signed ? sig.toDataURL() : null;
+      sig.width = Math.round(r.width * dpr); sig.height = Math.round(r.height * dpr);
+      sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      sctx.lineCap = "round"; sctx.lineJoin = "round"; sctx.strokeStyle = "#0f172a";
+      if (keep) { var im = new Image(); im.onload = function () { sctx.drawImage(im, 0, 0, r.width, r.height); }; im.src = keep; }
+    }
+    function pos(e) { var r = sig.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, p: e.pressure || 0.5 }; }
+    sig.addEventListener("pointerdown", function (e) { e.preventDefault(); sig.setPointerCapture(e.pointerId); drawing = true; last = pos(e); });
+    sig.addEventListener("pointermove", function (e) {
+      if (!drawing) return;
+      var p = pos(e);
+      sctx.lineWidth = 1.5 + 2.5 * (e.pointerType === "pen" ? p.p : 0.5);
+      sctx.beginPath(); sctx.moveTo(last.x, last.y); sctx.lineTo(p.x, p.y); sctx.stroke();
+      last = p;
+      if (!signed) { signed = true; $("sig-ph").hidden = true; setBad("signature", false); }
+    });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(function (t) { sig.addEventListener(t, function () { drawing = false; }); });
+    function clearSig() { signed = false; sctx.clearRect(0, 0, sig.width, sig.height); $("sig-ph").hidden = false; $("sig-file").value = ""; }
+    $("sig-clear").addEventListener("click", clearSig);
+    $("sig-file").addEventListener("change", function () {
+      var f = this.files && this.files[0]; if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function () {
+        var im = new Image();
+        im.onload = function () {
+          var r = sig.getBoundingClientRect();
+          sctx.clearRect(0, 0, sig.width, sig.height);
+          var s = Math.min(r.width / im.width, r.height / im.height), w = im.width * s, h = im.height * s;
+          sctx.drawImage(im, (r.width - w) / 2, (r.height - h) / 2, w, h);
+          signed = true; $("sig-ph").hidden = true; setBad("signature", false);
+        };
+        im.src = rd.result;
+      };
+      rd.readAsDataURL(f);
+    });
+    function sigData() {
+      // Flatten onto white so the PNG is readable anywhere.
+      var c = document.createElement("canvas"); c.width = sig.width; c.height = sig.height;
+      var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(sig, 0, 0);
+      return c.toDataURL("image/png");
+    }
+    window.addEventListener("resize", sizeSig);
+
+    // ---- Validation and submit ------------------------------------------
+    form.addEventListener("input", function (e) {
+      var f = e.target.closest("[data-f]"); if (f) f.classList.remove("bad");
+      $("alert").classList.remove("on");
+    });
+
+    function collect() {
+      var t = $("transactionType").value;
+      var age = parseInt($("age").value, 10);
+      return {
+        name: $("name").value.replace(/\s+/g, " ").trim(),
+        contact: normPhone($("contact").value),
+        email: $("email").value.trim(),
+        age: age,
+        senior: senior(),
+        pwd: radio("pwd"),
+        gender: radio("gender"),
+        clientType: radio("clientType"),
+        region: $("region").value,
+        transactionType: t === "Iba pa" ? ("Iba pa: " + $("transactionOther").value.trim()) : t,
+        purpose: $("purpose").value.replace(/\s+/g, " ").trim(),
+        website: $("website").value
+      };
+    }
+    function validate(d) {
+      var ok = true, first = null;
+      function check(key, good) { if (!setBad(key, !good)) { ok = false; first = first || key; } }
+      check("name", d.name.length >= 3);
+      check("contact", !!d.contact);
+      check("email", !d.email || $("email").checkValidity());
+      check("age", d.age >= 1 && d.age <= 120);
+      check("gender", !!d.gender);
+      check("pwd", !!d.pwd);
+      check("clientType", !!d.clientType);
+      check("region", !!d.region);
+      check("transactionType", !!$("transactionType").value);
+      if ($("transactionType").value === "Iba pa") check("transactionOther", $("transactionOther").value.trim().length >= 2);
+      check("purpose", d.purpose.length >= 3);
+      check("photo", !!photo);
+      check("signature", signed);
+      check("consent", $("consent").checked);
+      if (first) { var el = form.querySelector('[data-f="' + first + '"]'); el.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      return ok;
+    }
+
+    var busy = false;
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (busy) return;
+      var d = collect();
+      if (!validate(d)) { showAlert("May kulang o maling sagot. Tingnan ang mga nakapula."); return; }
+      d.photoDataUrl = photo; d.signatureDataUrl = sigData();
+      busy = true; var btn = $("submit"); btn.disabled = true; btn.textContent = "Isinusumite…";
+      fetch(SAVE_URL, { method: "POST", body: JSON.stringify(d), redirect: "follow" })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (res && res.status === "ok") { done(res); }
+          else showAlert("Hindi naisumite: " + ((res && res.message) || "hindi alam na error") + ". Pakisubukan ulit o lumapit sa staff.");
+        })
+        .catch(function () { showAlert("Hindi makakonekta sa server. Tingnan ang internet at pindutin ulit ang Isumite."); })
+        .then(function () { busy = false; btn.disabled = false; btn.innerHTML = 'Isumite <span class="en" style="font-weight:400">· Submit</span>'; });
+    });
+    function showAlert(t) { var a = $("alert"); a.textContent = t; a.classList.add("on"); a.scrollIntoView({ behavior: "smooth", block: "center" }); }
+
+    var doneTimer = null;
+    function done(res) {
+      $("done-count").textContent = res && res.todayCount ? ("Ikaw ang bisita #" + res.todayCount + " ngayong araw.") : "";
+      $("done").classList.add("on"); $("next").focus();
+      doneTimer = setTimeout(reset, DONE_RESET_MS);
+    }
+    function reset() {
+      clearTimeout(doneTimer);
+      form.reset(); fill($("region"), REGIONS, null, DEFAULT_REGION); fill($("transactionType"), SERVICES, "Pumili…");
+      $("other-wrap").hidden = true; senior(); retake(); clearSig();
+      form.querySelectorAll(".bad").forEach(function (x) { x.classList.remove("bad"); });
+      $("alert").classList.remove("on"); $("done").classList.remove("on");
+      window.scrollTo(0, 0); $("name").focus();
+    }
+    $("next").addEventListener("click", reset);
+
+    // Clear a half-filled form if the client walks away.
+    var idle = null;
+    function poke() { clearTimeout(idle); idle = setTimeout(function () { if ($("name").value || photo || signed) reset(); }, IDLE_RESET_MS); }
+    ["pointerdown", "keydown", "input"].forEach(function (t) { document.addEventListener(t, poke, true); });
+
+    sizeSig();
+    startCam(savedCam());
+    document.addEventListener("visibilitychange", function () { if (!document.hidden && !stream && !photo) startCam(savedCam()); });
+  })();
+  </script>
+</body>
+</html>
