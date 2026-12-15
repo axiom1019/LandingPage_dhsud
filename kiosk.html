@@ -82,13 +82,12 @@
 
     .media { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
     .stage { position: relative; aspect-ratio: 4 / 3; background: #0f172a; border-radius: 8px; overflow: hidden; display: grid; place-items: center; }
-    .stage video, .stage img { width: 100%; height: 100%; object-fit: cover; }
+    .stage video, .stage img { width: 100%; height: 100%; object-fit: contain; }
     .stage video { transform: scaleX(-1); }
     .stage .msg { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px; color: #e2e8f0; font-size: 16px; }
     .stage .msg[hidden] { display: none; }
     .guide { position: absolute; inset: 10% 29% 8%; border: 2px dashed rgba(255,255,255,.55); border-radius: 50% / 45%; pointer-events: none; }
-    .guide[hidden], .count[hidden] { display: none; }
-    .count { position: absolute; inset: 0; display: grid; place-items: center; font-size: 96px; font-weight: 700; color: var(--white); text-shadow: 0 2px 12px rgba(0,0,0,.6); pointer-events: none; }
+    .guide[hidden] { display: none; }
     .sigbox { position: relative; aspect-ratio: 4 / 3; border: 2px dashed var(--line); border-radius: 8px; background: var(--white); touch-action: none; }
     .sigbox canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
     .sigbox .line { position: absolute; left: 8%; right: 8%; bottom: 22%; border-bottom: 1px solid var(--line); pointer-events: none; }
@@ -264,7 +263,6 @@
               <img id="shot" alt="Kuha mong larawan" hidden>
               <div class="guide" id="guide" aria-hidden="true"></div>
               <div class="msg" id="cam-msg" role="status">Binubuksan ang camera…</div>
-              <div class="count" id="count" hidden></div>
             </div>
             <div class="row">
               <button type="button" class="primary" id="snap" disabled>Kuhanan ng Larawan</button>
@@ -412,7 +410,7 @@
       }
       if (!window.isSecureContext) { camMessage("Kailangang buksan ang page sa https:// para gumana ang camera.", false); return; }
       camMessage("Binubuksan ang camera…", false);
-      var v = { width: { ideal: 1280 }, height: { ideal: 720 } };
+      var v = { width: { ideal: 1920 }, height: { ideal: 1080 } }; // ask for the webcam's best mode
       if (deviceId) v.deviceId = { exact: deviceId }; else v.facingMode = "user";
       navigator.mediaDevices.getUserMedia({ video: v, audio: false }).then(function (s) {
         stream = s; video.srcObject = s;
@@ -450,23 +448,17 @@
 
     function capture() {
       if (!video.videoWidth) { camMessage("Hindi pa handa ang camera. Subukan ulit.", true); return; }
-      var w = Math.min(800, video.videoWidth), h = Math.round(w * video.videoHeight / video.videoWidth);
+      var w = Math.min(1600, video.videoWidth), h = Math.round(w * video.videoHeight / video.videoWidth);
       var c = document.createElement("canvas"); c.width = w; c.height = h;
       var ctx = c.getContext("2d");
+      ctx.imageSmoothingQuality = "high";
       ctx.drawImage(video, 0, 0, w, h);
-      photo = c.toDataURL("image/jpeg", 0.85);
+      photo = c.toDataURL("image/jpeg", 0.92);
       if (photo.length < 1000) { photo = ""; camMessage("Walang nakuhang larawan. Subukan ulit.", true); return; }
       shot.src = photo; shot.hidden = false; video.hidden = true; $("guide").hidden = true;
       $("snap").hidden = true; $("retake").hidden = false; setBad("photo", false);
     }
-    $("snap").addEventListener("click", function () {
-      var n = 3, el = $("count"); el.hidden = false; el.textContent = n; $("snap").disabled = true;
-      var t = setInterval(function () {
-        n -= 1;
-        if (n > 0) { el.textContent = n; return; }
-        clearInterval(t); el.hidden = true; $("snap").disabled = false; capture();
-      }, 800);
-    });
+    $("snap").addEventListener("click", capture);
     function retake() {
       photo = ""; shot.hidden = true; shot.removeAttribute("src"); video.hidden = false; $("guide").hidden = !stream;
       $("snap").hidden = false; $("retake").hidden = true;
