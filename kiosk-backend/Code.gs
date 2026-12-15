@@ -19,14 +19,14 @@ const SHEET_NAME = 'Responses';
 const FOLDER_ID = 'REPLACE_WITH_YOUR_FOLDER_ID'; // optional - leave as placeholder to use "Kiosk_Captures2"
 const NEW_KIOSK_URL = 'https://dhsudr10.axiomaip.com/kiosk';
 const SENIOR_AGE = 60;
-const MAX_IMAGE_CHARS = 3 * 1024 * 1024; // about 2 MB per image
+const MAX_IMAGE_CHARS = 16 * 1024 * 1024; // about 12 MB per image (full-resolution webcam photos)
 
 /** Old link: send people to the new kiosk page. */
 function doGet(e) {
   var html = '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<div style="font:18px system-ui,sans-serif;max-width:560px;margin:15vh auto;text-align:center;padding:20px">' +
-    '<h2 style="color:#1e3a8a">Lumipat na ang PACDO Kiosk</h2>' +
-    '<p>The kiosk has moved. Bookmark the new address:</p>' +
+    '<h2 style="color:#1e3a8a">The PACDO Kiosk has moved</h2>' +
+    '<p>Open and bookmark the new address:</p>' +
     '<p><a href="' + NEW_KIOSK_URL + '" target="_top" style="font-size:22px">' + NEW_KIOSK_URL + '</a></p></div>';
   return HtmlService.createHtmlOutput(html)
     .setTitle('PACDO KIOSK')
@@ -41,7 +41,7 @@ function doPost(e) {
     result = saveResponse(data);
   } catch (err) {
     console.error('doPost error:', err);
-    result = { status: 'error', message: 'Hindi mabasa ang ipinadala.' };
+    result = { status: 'error', message: 'The data sent could not be read.' };
   }
   return ContentService.createTextOutput(JSON.stringify(result))
     .setMimeType(ContentService.MimeType.JSON);
@@ -49,7 +49,7 @@ function doPost(e) {
 
 /** Validates and saves one visit. Returns {status:'ok', todayCount} or {status:'error', message}. */
 function saveResponse(data) {
-  if (!data) return { status: 'error', message: 'Walang natanggap na datos.' };
+  if (!data) return { status: 'error', message: 'No data received.' };
   if (data.website) return { status: 'ok' }; // hidden field filled in: a bot, not a person
 
   var s = function (v, max) { return (v === undefined || v === null ? '' : String(v)).replace(/\s+/g, ' ').trim().slice(0, max || 300); };
@@ -66,19 +66,19 @@ function saveResponse(data) {
   var photoDataUrl = String(data.photoDataUrl || '');
   var signatureDataUrl = String(data.signatureDataUrl || '');
 
-  if (name.length < 3) return { status: 'error', message: 'Pangalan ay kailangan.' };
-  if (!contact) return { status: 'error', message: 'Maling numero ng telepono (hal. 09171234567).' };
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { status: 'error', message: 'Maling email.' };
-  if (!(age >= 1 && age <= 120)) return { status: 'error', message: 'Maling edad.' };
-  if (['Oo', 'Hindi'].indexOf(pwd) < 0) return { status: 'error', message: 'PWD ay kailangan.' };
-  if (['Mamamayan', 'Negosyo', 'Gobyerno'].indexOf(clientType) < 0) return { status: 'error', message: 'Uri ng Kliyente ay kailangan.' };
-  if (!gender) return { status: 'error', message: 'Kasarian ay kailangan.' };
-  if (!region) return { status: 'error', message: 'Rehiyon ay kailangan.' };
-  if (!transactionType) return { status: 'error', message: 'Uri ng transaksyon ay kailangan.' };
-  if (purpose.length < 3) return { status: 'error', message: 'Layunin ng Pagbisita ay kailangan.' };
-  if (!/^data:image\/(jpeg|png);base64,/.test(photoDataUrl) || photoDataUrl.length < 1000) return { status: 'error', message: 'Walang laman ang larawan. Kuhanan ulit.' };
-  if (!/^data:image\/(jpeg|png);base64,/.test(signatureDataUrl) || signatureDataUrl.length < 500) return { status: 'error', message: 'Lagda ay kailangan.' };
-  if (photoDataUrl.length > MAX_IMAGE_CHARS || signatureDataUrl.length > MAX_IMAGE_CHARS) return { status: 'error', message: 'Masyadong malaki ang larawan.' };
+  if (name.length < 3) return { status: 'error', message: 'Name is required.' };
+  if (!contact) return { status: 'error', message: 'Invalid mobile number (for example 09171234567).' };
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { status: 'error', message: 'Invalid email.' };
+  if (!(age >= 1 && age <= 120)) return { status: 'error', message: 'Invalid age.' };
+  if (['Oo', 'Hindi'].indexOf(pwd) < 0) return { status: 'error', message: 'PWD answer is required.' };
+  if (['Mamamayan', 'Negosyo', 'Gobyerno'].indexOf(clientType) < 0) return { status: 'error', message: 'Client type is required.' };
+  if (!gender) return { status: 'error', message: 'Sex is required.' };
+  if (!region) return { status: 'error', message: 'Region is required.' };
+  if (!transactionType) return { status: 'error', message: 'Service is required.' };
+  if (purpose.length < 3) return { status: 'error', message: 'Purpose of visit is required.' };
+  if (!/^data:image\/(jpeg|png);base64,/.test(photoDataUrl) || photoDataUrl.length < 1000) return { status: 'error', message: 'The photo is empty. Please take it again.' };
+  if (!/^data:image\/(jpeg|png);base64,/.test(signatureDataUrl) || signatureDataUrl.length < 500) return { status: 'error', message: 'Signature is required.' };
+  if (photoDataUrl.length > MAX_IMAGE_CHARS || signatureDataUrl.length > MAX_IMAGE_CHARS) return { status: 'error', message: 'The photo is too large.' };
 
   var senior = age >= SENIOR_AGE ? 'Oo' : 'Hindi';
 
@@ -120,7 +120,7 @@ function saveResponse(data) {
     return { status: 'ok', todayCount: countToday_(sheet, timestamp) };
   } catch (err) {
     console.error('saveResponse error:', err);
-    return { status: 'error', message: 'Hindi naisave. Pakisubukan ulit.' };
+    return { status: 'error', message: 'Could not save. Please try again.' };
   }
 }
 

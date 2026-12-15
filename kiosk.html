@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fil">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -81,14 +81,14 @@
     .pill.yes { background: var(--ok-tint); color: var(--ok); border: 1px solid #86efac; font-weight: 700; }
 
     .media { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    .stage { position: relative; aspect-ratio: 4 / 3; background: #0f172a; border-radius: 8px; overflow: hidden; display: grid; place-items: center; }
+    .stage { position: relative; aspect-ratio: 16 / 9; background: #0f172a; border-radius: 8px; overflow: hidden; display: grid; place-items: center; }
     .stage video, .stage img { width: 100%; height: 100%; object-fit: contain; }
     .stage video { transform: scaleX(-1); }
     .stage .msg { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px; color: #e2e8f0; font-size: 16px; }
     .stage .msg[hidden] { display: none; }
     .guide { position: absolute; inset: 10% 29% 8%; border: 2px dashed rgba(255,255,255,.55); border-radius: 50% / 45%; pointer-events: none; }
     .guide[hidden] { display: none; }
-    .sigbox { position: relative; aspect-ratio: 4 / 3; border: 2px dashed var(--line); border-radius: 8px; background: var(--white); touch-action: none; }
+    .sigbox { position: relative; aspect-ratio: 16 / 9; border: 2px dashed var(--line); border-radius: 8px; background: var(--white); touch-action: none; }
     .sigbox canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
     .sigbox .line { position: absolute; left: 8%; right: 8%; bottom: 22%; border-bottom: 1px solid var(--line); pointer-events: none; }
     .sigbox .ph { position: absolute; left: 8%; bottom: calc(22% + 6px); color: var(--hint); font-size: 15px; pointer-events: none; }
@@ -144,6 +144,9 @@
       .media .row { flex-direction: column; }
       .media .row > * { flex: none; width: 100%; }
     }
+    .meta { font-size: 14px; color: var(--muted); margin-top: 8px; min-height: 1.4em; font-variant-numeric: tabular-nums; }
+    .sigbox.locked { border-style: solid; border-color: var(--ok); }
+    .sigbox.locked canvas { cursor: default; }
   </style>
 </head>
 <body>
@@ -161,7 +164,7 @@
   <div class="banner">
     <div class="wrap">
       <h1>PACDO KIOSK</h1>
-      <p>Walk-in Client E-Logbook · Talaan ng mga Bisita</p>
+      <p>Walk-in Client E-Logbook</p>
     </div>
   </div>
 
@@ -170,129 +173,133 @@
       <div class="alert" id="alert" role="alert"></div>
 
       <section class="card" aria-labelledby="s1">
-        <h2 id="s1"><span class="n" aria-hidden="true">1</span> Impormasyon mo <span class="en">Your details</span></h2>
-        <p class="hint">Ang may <span class="req">*</span> ay kailangang sagutan.</p>
+        <h2 id="s1"><span class="n" aria-hidden="true">1</span> Your details</h2>
+        <p class="hint">Fields marked <span class="req">*</span> are required.</p>
         <div class="grid">
           <div class="field full" data-f="name">
-            <label for="name">Buong Pangalan <span class="en">Full name</span> <span class="req">*</span></label>
+            <label for="name">Full name <span class="req">*</span></label>
             <input type="text" id="name" maxlength="120" autocapitalize="words" required>
-            <div class="err">Pakisulat ang iyong buong pangalan.</div>
+            <div class="err">Enter your full name.</div>
           </div>
           <div class="field" data-f="contact">
-            <label for="contact">Numero ng Telepono <span class="en">Mobile number</span> <span class="req">*</span></label>
+            <label for="contact">Mobile number <span class="req">*</span></label>
             <input type="tel" id="contact" inputmode="numeric" maxlength="16" placeholder="09XX XXX XXXX" required>
-            <div class="err">Pakilagay ang 11-digit na numero, hal. 0917 123 4567.</div>
+            <div class="err">Enter an 11-digit mobile number, for example 0917 123 4567.</div>
           </div>
           <div class="field" data-f="email">
-            <label for="email">Email <span class="en">optional / kung mayroon</span></label>
-            <input type="email" id="email" maxlength="120" inputmode="email" placeholder="pangalan@gmail.com">
-            <div class="err">Mukhang mali ang email. Iwanang blangko kung wala.</div>
+            <label for="email">Email <span class="en">optional</span></label>
+            <input type="email" id="email" maxlength="120" inputmode="email" placeholder="name@example.com">
+            <div class="err">This email doesn't look right. Leave it blank if you don't have one.</div>
           </div>
           <div class="field" data-f="age">
-            <label for="age">Edad <span class="en">Age</span> <span class="req">*</span></label>
+            <label for="age">Age <span class="req">*</span></label>
             <input type="number" id="age" inputmode="numeric" min="1" max="120" required>
-            <div class="err">Pakilagay ang edad (1 hanggang 120).</div>
+            <div class="err">Enter your age (1 to 120).</div>
           </div>
           <div class="field">
-            <label>Senior Citizen</label>
-            <span class="pill" id="senior-pill" aria-live="polite">Batay sa edad</span>
-            <div class="note">Awtomatiko: Oo kung 60 pataas.</div>
+            <label>Senior citizen</label>
+            <span class="pill" id="senior-pill" aria-live="polite">Based on age</span>
+            <div class="note">Set automatically: Yes at 60 and above.</div>
           </div>
           <fieldset class="field" data-f="gender">
-            <legend>Kasarian <span class="en">Sex</span> <span class="req">*</span></legend>
+            <legend>Sex <span class="req">*</span></legend>
             <div class="choices">
-              <label><input type="radio" name="gender" value="Lalaki"> Lalaki</label>
-              <label><input type="radio" name="gender" value="Babae"> Babae</label>
-              <label><input type="radio" name="gender" value="Mas pipiliing huwag sabihin"> Huwag nang sabihin</label>
+              <label><input type="radio" name="gender" value="Lalaki"> Male</label>
+              <label><input type="radio" name="gender" value="Babae"> Female</label>
+              <label><input type="radio" name="gender" value="Mas pipiliing huwag sabihin"> Prefer not to say</label>
             </div>
-            <div class="err">Pumili ng isa.</div>
+            <div class="err">Choose one.</div>
           </fieldset>
           <fieldset class="field" data-f="pwd">
-            <legend>Person with Disability (PWD) <span class="req">*</span></legend>
+            <legend>Person with disability (PWD) <span class="req">*</span></legend>
             <div class="choices">
-              <label><input type="radio" name="pwd" value="Oo"> Oo</label>
-              <label><input type="radio" name="pwd" value="Hindi"> Hindi</label>
+              <label><input type="radio" name="pwd" value="Oo"> Yes</label>
+              <label><input type="radio" name="pwd" value="Hindi"> No</label>
             </div>
-            <div class="err">Pumili ng isa.</div>
+            <div class="err">Choose one.</div>
           </fieldset>
           <fieldset class="field full" data-f="clientType">
-            <legend>Uri ng Kliyente <span class="en">Client type</span> <span class="req">*</span></legend>
+            <legend>Client type <span class="req">*</span></legend>
             <div class="choices">
-              <label><input type="radio" name="clientType" value="Mamamayan"> Mamamayan <span class="en">(Citizen)</span></label>
-              <label><input type="radio" name="clientType" value="Negosyo"> Negosyo <span class="en">(Business)</span></label>
-              <label><input type="radio" name="clientType" value="Gobyerno"> Gobyerno <span class="en">(Government)</span></label>
+              <label><input type="radio" name="clientType" value="Mamamayan"> Citizen</label>
+              <label><input type="radio" name="clientType" value="Negosyo"> Business</label>
+              <label><input type="radio" name="clientType" value="Gobyerno"> Government</label>
             </div>
-            <div class="err">Pumili ng isa.</div>
+            <div class="err">Choose one.</div>
           </fieldset>
           <div class="field full" data-f="region">
-            <label for="region">Rehiyon kung saan ka nakatira <span class="en">Region where you live</span> <span class="req">*</span></label>
+            <label for="region">Region where you live <span class="req">*</span></label>
             <select id="region" required></select>
-            <div class="err">Pumili ng rehiyon.</div>
+            <div class="err">Choose a region.</div>
           </div>
         </div>
       </section>
 
       <section class="card" aria-labelledby="s2">
-        <h2 id="s2"><span class="n" aria-hidden="true">2</span> Pakay ng pagbisita <span class="en">Purpose of visit</span></h2>
+        <h2 id="s2"><span class="n" aria-hidden="true">2</span> Purpose of visit</h2>
         <div class="grid">
           <div class="field full" data-f="transactionType">
-            <label for="transactionType">Uri ng Transaksyon o Serbisyo <span class="en">Service</span> <span class="req">*</span></label>
+            <label for="transactionType">Service <span class="req">*</span></label>
             <select id="transactionType" required></select>
-            <div class="err">Pumili ng serbisyo.</div>
+            <div class="err">Choose a service.</div>
           </div>
           <div class="field full" data-f="transactionOther" id="other-wrap" hidden>
-            <label for="transactionOther">Isulat ang serbisyo <span class="req">*</span></label>
+            <label for="transactionOther">Type the service <span class="req">*</span></label>
             <input type="text" id="transactionOther" maxlength="100">
-            <div class="err">Pakisulat kung anong serbisyo.</div>
+            <div class="err">Type which service you need.</div>
           </div>
           <div class="field full" data-f="purpose">
-            <label for="purpose">Detalye ng pakay <span class="en">Details, e.g. name of HOA, project or case</span> <span class="req">*</span></label>
+            <label for="purpose">Details <span class="en">for example the HOA, project or case name</span> <span class="req">*</span></label>
             <textarea id="purpose" maxlength="300" rows="2" required></textarea>
-            <div class="err">Pakisulat nang maikli ang iyong pakay.</div>
+            <div class="err">Briefly describe the purpose of your visit.</div>
           </div>
         </div>
       </section>
 
       <section class="card" aria-labelledby="s3">
-        <h2 id="s3"><span class="n" aria-hidden="true">3</span> Larawan at Lagda <span class="en">Photo and signature</span></h2>
+        <h2 id="s3"><span class="n" aria-hidden="true">3</span> Photo and signature</h2>
         <div class="media">
           <div class="field" data-f="photo">
-            <label>Larawan <span class="en">Photo</span> <span class="req">*</span></label>
+            <label>Photo <span class="req">*</span></label>
             <div class="stage">
               <video id="video" autoplay muted playsinline></video>
-              <img id="shot" alt="Kuha mong larawan" hidden>
+              <img id="shot" alt="Your photo" hidden>
               <div class="guide" id="guide" aria-hidden="true"></div>
-              <div class="msg" id="cam-msg" role="status">Binubuksan ang camera…</div>
+              <div class="msg" id="cam-msg" role="status">Starting the camera…</div>
             </div>
             <div class="row">
-              <button type="button" class="primary" id="snap" disabled>Kuhanan ng Larawan</button>
-              <button type="button" id="retake" hidden>Ulitin</button>
-              <button type="button" id="cam-retry" hidden>Subukang buksan ulit ang camera</button>
-              <select class="cams" id="cams" hidden aria-label="Piliin ang camera"></select>
+              <button type="button" class="primary" id="snap" disabled>Take Photo</button>
+              <button type="button" id="retake" hidden>Retake Photo</button>
+              <button type="button" id="cam-retry" hidden>Try Camera Again</button>
+              <select class="cams" id="cams" hidden aria-label="Choose camera"></select>
             </div>
-            <div class="err">Kailangan ng larawan. Pindutin ang "Kuhanan ng Larawan".</div>
+            <div class="meta" id="cam-res"></div>
+            <div class="err">A photo is required. Press "Take Photo".</div>
           </div>
           <div class="field" data-f="signature">
-            <label>Lagda <span class="en">Signature</span> <span class="req">*</span></label>
-            <div class="sigbox"><canvas id="sig" role="img" aria-label="Lugar ng pirma. Pumirma gamit ang mouse, daliri o pen."></canvas><div class="line"></div><div class="ph" id="sig-ph">Pumirma rito</div></div>
+            <label>Signature <span class="req">*</span></label>
+            <div class="sigbox" id="sigbox"><canvas id="sig" role="img" aria-label="Signature area. Sign with the mouse, a finger or a pen."></canvas><div class="line"></div><div class="ph" id="sig-ph">Sign here</div></div>
             <div class="row">
-              <button type="button" id="sig-clear">Burahin</button>
-              <button type="button" class="link" id="sig-upload">o i-upload ang larawan ng lagda</button>
+              <button type="button" class="primary" id="sig-accept" disabled>Accept Signature</button>
+              <button type="button" id="sig-redo" hidden>Sign Again</button>
+              <button type="button" id="sig-clear" disabled>Clear</button>
+              <button type="button" id="sig-upload">Upload Image</button>
               <input type="file" id="sig-file" accept="image/*" hidden>
             </div>
-            <div class="err">Kailangan ng lagda.</div>
+            <div class="meta" id="sig-state">Sign with the mouse, a touch screen or a signature pad.</div>
+            <div class="err">A signature is required.</div>
           </div>
         </div>
       </section>
 
       <section class="card">
         <div class="field" data-f="consent">
-          <label class="consent"><input type="checkbox" id="consent"> <span>Pinapayagan ko ang DHSUD Region 10 na itala at gamitin ang aking impormasyon, larawan at lagda para lamang sa talaan ng mga bisita at pagpapabuti ng serbisyo, alinsunod sa Data Privacy Act of 2012 (RA 10173).</span></label>
-          <div class="err">Kailangan ang iyong pahintulot bago magsumite.</div>
+          <label class="consent"><input type="checkbox" id="consent"> <span>I allow DHSUD Region 10 to record and use my details, photo and signature only for its visitor log and to improve its services, under the Data Privacy Act of 2012 (RA 10173).</span></label>
+          <div class="err">Your consent is needed before you submit.</div>
         </div>
         <input type="text" class="hp" id="website" tabindex="-1" aria-hidden="true">
         <div class="row send">
-          <button type="submit" class="primary submit" id="submit">Isumite <span class="sub">· Submit</span></button>
+          <button type="submit" class="primary submit" id="submit">Submit</button>
         </div>
       </section>
     </form>
@@ -301,10 +308,10 @@
   <div class="done" id="done" role="dialog" aria-modal="true" aria-labelledby="done-h">
     <div class="box">
       <div class="tick" aria-hidden="true"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-      <h2 id="done-h">Salamat! Naitala na ang iyong pagbisita.</h2>
-      <p>Thank you. Please proceed to the counter.</p>
+      <h2 id="done-h">Thank you! Your visit is logged.</h2>
+      <p>Please proceed to the counter.</p>
       <p><small id="done-count"></small></p>
-      <button type="button" class="primary" id="next">Susunod na bisita</button>
+      <button type="button" class="primary" id="next">Next Visitor</button>
     </div>
   </div>
 
@@ -321,28 +328,30 @@
     var SENIOR_AGE = 60;
     var IDLE_RESET_MS = 3 * 60 * 1000;  // clear an abandoned form after 3 minutes
     var DONE_RESET_MS = 8000;           // thank-you screen stays this long
+    var PHOTO_QUALITY = 0.92;           // JPEG quality of the saved photo
     var DEFAULT_REGION = "Region X - Northern Mindanao";
     var REGIONS = [
       "Region X - Northern Mindanao", "Region I - Ilocos", "Region II - Cagayan Valley", "Region III - Central Luzon",
       "Region IV-A - CALABARZON", "MIMAROPA", "Region V - Bicol", "Region VI - Western Visayas",
       "Region VII - Central Visayas", "Negros Island Region", "Region VIII - Eastern Visayas",
       "Region IX - Zamboanga Peninsula", "Region XI - Davao", "Region XII - SOCCSKSARGEN", "Region XIII - Caraga",
-      "BARMM", "CAR - Cordillera", "NCR - Metro Manila", "Abroad / Ibang bansa"
+      "BARMM", "CAR - Cordillera", "NCR - Metro Manila", "Abroad"
     ];
-    // Edit this list to match the office's services. "Iba pa" opens a text box.
+    // Edit this list to match the office's services. "Other" opens a text box.
     var SERVICES = [
-      "LS / Exemption - aplikasyon o pagsumite ng requirements",
+      "LS / Exemption - application or submission of requirements",
       "Certificate of Registration / License to Sell (CR/LS)",
-      "Real Estate Service (RES) - aplikasyon o renewal",
-      "HOA - pagsumite ng dokumento (registration, election report, iba pa)",
-      "HOA - konsultasyon o reklamo",
-      "Reklamo laban sa developer / refund",
-      "Pagkuha (claim) ng sertipiko o dokumento",
-      "Pagsumite ng sulat o dokumento",
-      "Inquiry / Konsultasyon",
-      "Follow-up ng aplikasyon o kaso",
-      "Iba pa"
+      "Real Estate Service (RES) - application or renewal",
+      "HOA - submission of documents (registration, election report, others)",
+      "HOA - consultation or complaint",
+      "Complaint against a developer / refund",
+      "Claim a certificate or document",
+      "Submit a letter or document",
+      "Inquiry / Consultation",
+      "Follow-up on an application or case",
+      "Other"
     ];
+    // Sheet values stay as before (Oo/Hindi, Lalaki/Babae, Mamamayan...) so old and new rows count together.
 
     // ---- Helpers --------------------------------------------------------
     var $ = function (id) { return document.getElementById(id); };
@@ -353,7 +362,7 @@
       items.forEach(function (t) { var o = new Option(t, t); if (t === selected) o.selected = true; sel.add(o); });
     }
     fill($("region"), REGIONS, null, DEFAULT_REGION);
-    fill($("transactionType"), SERVICES, "Pumili…");
+    fill($("transactionType"), SERVICES, "Choose a service…");
 
     function radio(name) { var r = form.querySelector('input[name="' + name + '"]:checked'); return r ? r.value : ""; }
     function setBad(key, bad) {
@@ -383,53 +392,80 @@
     function senior() {
       var a = parseInt($("age").value, 10);
       var pill = $("senior-pill");
-      if (!a) { pill.textContent = "Batay sa edad"; pill.className = "pill"; return ""; }
+      if (!a) { pill.textContent = "Based on age"; pill.className = "pill"; return ""; }
       var yes = a >= SENIOR_AGE;
-      pill.textContent = yes ? "Oo" : "Hindi"; pill.className = "pill" + (yes ? " yes" : "");
+      pill.textContent = yes ? "Yes" : "No"; pill.className = "pill" + (yes ? " yes" : "");
       return yes ? "Oo" : "Hindi";
     }
     $("age").addEventListener("input", senior);
     $("transactionType").addEventListener("change", function () {
-      var other = this.value === "Iba pa";
+      var other = this.value === "Other";
       $("other-wrap").hidden = !other;
       if (other) $("transactionOther").focus();
     });
 
     // ---- Camera ---------------------------------------------------------
     var video = $("video"), shot = $("shot"), camMsg = $("cam-msg");
-    var stream = null, photo = "";
+    var stream = null, photo = "", imageCapture = null, stillSize = null;
     function camMessage(text, retry) {
       camMsg.textContent = text; camMsg.hidden = !text; $("guide").hidden = !!text || !!photo;
       $("cam-retry").hidden = !retry; $("snap").disabled = !!text;
     }
-    function stopCam() { if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; } }
+    function stopCam() { if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; } imageCapture = null; stillSize = null; }
     function startCam(deviceId) {
       stopCam();
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        camMessage("Hindi suportado ng browser na ito ang camera. Gamitin ang Google Chrome o Microsoft Edge.", false); return;
+        camMessage("This browser can't use the camera. Use Google Chrome or Microsoft Edge.", false); return;
       }
-      if (!window.isSecureContext) { camMessage("Kailangang buksan ang page sa https:// para gumana ang camera.", false); return; }
-      camMessage("Binubuksan ang camera…", false);
-      var v = { width: { ideal: 1920 }, height: { ideal: 1080 } }; // ask for the webcam's best mode
+      if (!window.isSecureContext) { camMessage("The camera only works when this page is opened over https://.", false); return; }
+      camMessage("Starting the camera…", false);
+      // Ask high; the browser picks the closest mode the webcam supports.
+      var v = { width: { ideal: 4096 }, height: { ideal: 2160 } };
       if (deviceId) v.deviceId = { exact: deviceId }; else v.facingMode = "user";
       navigator.mediaDevices.getUserMedia({ video: v, audio: false }).then(function (s) {
         stream = s; video.srcObject = s;
-        return video.play().catch(function () {});
+        return maximize(s.getVideoTracks()[0]).then(function () { return video.play().catch(function () {}); });
       }).then(function () {
         if (!stream) return;
-        var ready = function () { if (video.videoWidth) camMessage("", false); };
+        var ready = function () { if (video.videoWidth) { camMessage("", false); showRes(); } };
         if (video.readyState >= 2) ready(); else video.addEventListener("loadeddata", ready, { once: true });
+        video.addEventListener("resize", showRes);
         listCams();
       }).catch(function (err) {
         var n = err && err.name;
         if (n === "NotAllowedError" || n === "SecurityError")
-          camMessage("Naka-block ang camera. I-click ang camera icon sa address bar, piliin ang \"Allow\", saka pindutin ang Subukan ulit.", true);
+          camMessage("The camera is blocked. Click the camera icon in the address bar, choose Allow, then press Try Camera Again.", true);
         else if (n === "NotFoundError" || n === "OverconstrainedError")
-          camMessage("Walang nakitang camera. Siguraduhing nakakabit ang webcam.", true);
+          camMessage("No camera found. Check that the webcam is plugged in.", true);
         else if (n === "NotReadableError" || n === "AbortError")
-          camMessage("Ginagamit ng ibang app ang camera (hal. Zoom o ibang tab). Isara iyon, saka pindutin ang Subukan ulit.", true);
-        else camMessage("Hindi mabuksan ang camera (" + (n || "error") + ").", true);
+          camMessage("Another app is using the camera (for example Zoom or another tab). Close it, then press Try Camera Again.", true);
+        else camMessage("The camera couldn't start (" + (n || "error") + ").", true);
       });
+    }
+    // Push the live video to the largest size the webcam reports, and set up full-resolution stills where supported.
+    function maximize(track) {
+      var tasks = [];
+      try {
+        var caps = track.getCapabilities ? track.getCapabilities() : {};
+        if (caps.width && caps.height && caps.width.max && caps.height.max) {
+          tasks.push(track.applyConstraints({ width: { ideal: caps.width.max }, height: { ideal: caps.height.max } }).catch(function () {}));
+        }
+      } catch (e) {}
+      if ("ImageCapture" in window) {
+        try {
+          imageCapture = new ImageCapture(track);
+          tasks.push(imageCapture.getPhotoCapabilities().then(function (pc) {
+            if (pc && pc.imageWidth && pc.imageWidth.max) stillSize = { w: pc.imageWidth.max, h: pc.imageHeight && pc.imageHeight.max };
+          }).catch(function () { imageCapture = null; }));
+        } catch (e) { imageCapture = null; }
+      }
+      return Promise.all(tasks);
+    }
+    function showRes() {
+      if (!video.videoWidth) return;
+      var t = "Camera: " + video.videoWidth + " × " + video.videoHeight;
+      if (stillSize && stillSize.w > video.videoWidth) t += " · photos up to " + stillSize.w + " × " + (stillSize.h || "?");
+      $("cam-res").textContent = t;
     }
     function listCams() {
       navigator.mediaDevices.enumerateDevices().then(function (ds) {
@@ -446,27 +482,48 @@
     $("cam-retry").addEventListener("click", function () { startCam(savedCam()); });
     function savedCam() { try { return localStorage.getItem("kioskCam") || ""; } catch (e) { return ""; } }
 
-    function capture() {
-      if (!video.videoWidth) { camMessage("Hindi pa handa ang camera. Subukan ulit.", true); return; }
-      var w = Math.min(1600, video.videoWidth), h = Math.round(w * video.videoHeight / video.videoWidth);
+    function toJpeg(source, w, h) {
       var c = document.createElement("canvas"); c.width = w; c.height = h;
-      var ctx = c.getContext("2d");
-      ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(video, 0, 0, w, h);
-      photo = c.toDataURL("image/jpeg", 0.92);
-      if (photo.length < 1000) { photo = ""; camMessage("Walang nakuhang larawan. Subukan ulit.", true); return; }
+      var ctx = c.getContext("2d"); ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(source, 0, 0, w, h);
+      return c.toDataURL("image/jpeg", PHOTO_QUALITY);
+    }
+    function frameFromVideo() { return toJpeg(video, video.videoWidth, video.videoHeight); }
+    function usePhoto(data) {
+      if (!data || data.length < 1000) { camMessage("No photo was taken. Try again.", true); return; }
+      photo = data;
       shot.src = photo; shot.hidden = false; video.hidden = true; $("guide").hidden = true;
       $("snap").hidden = true; $("retake").hidden = false; setBad("photo", false);
+      var im = new Image(); im.onload = function () { $("cam-res").textContent = "Photo: " + im.width + " × " + im.height; }; im.src = photo;
+    }
+    function capture() {
+      if (!video.videoWidth) { camMessage("The camera isn't ready yet. Try again.", true); return; }
+      $("snap").disabled = true;
+      var done = function () { $("snap").disabled = false; };
+      // Full sensor still where the browser supports it; otherwise the largest video frame.
+      if (imageCapture && stillSize && stillSize.w > video.videoWidth) {
+        imageCapture.takePhoto({ imageWidth: stillSize.w, imageHeight: stillSize.h }).then(createImageBitmap).then(function (bmp) {
+          usePhoto(toJpeg(bmp, bmp.width, bmp.height));
+        }).catch(function () { usePhoto(frameFromVideo()); }).then(done);
+      } else { usePhoto(frameFromVideo()); done(); }
     }
     $("snap").addEventListener("click", capture);
     function retake() {
       photo = ""; shot.hidden = true; shot.removeAttribute("src"); video.hidden = false; $("guide").hidden = !stream;
-      $("snap").hidden = false; $("retake").hidden = true;
+      $("snap").hidden = false; $("retake").hidden = true; showRes();
     }
     $("retake").addEventListener("click", retake);
 
     // ---- Signature pad (mouse, touch screen, or a pen tablet) -----------
-    var sig = $("sig"), sctx = sig.getContext("2d"), drawing = false, signed = false, last = null;
+    // Works like the photo: sign, then Accept Signature (or Sign Again).
+    var sig = $("sig"), sctx = sig.getContext("2d"), drawing = false, signed = false, accepted = false, last = null;
+    function sigButtons() {
+      $("sig-accept").hidden = accepted; $("sig-redo").hidden = !accepted;
+      $("sig-accept").disabled = !signed; $("sig-clear").hidden = accepted; $("sig-clear").disabled = !signed;
+      $("sig-upload").hidden = accepted;
+      $("sigbox").classList.toggle("locked", accepted);
+      $("sig-state").textContent = accepted ? "Signature accepted." : (signed ? "Press Accept Signature when you are happy with it." : "Sign with the mouse, a touch screen or a signature pad.");
+    }
     function sizeSig() {
       var r = sig.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
       var keep = signed ? sig.toDataURL() : null;
@@ -476,18 +533,20 @@
       if (keep) { var im = new Image(); im.onload = function () { sctx.drawImage(im, 0, 0, r.width, r.height); }; im.src = keep; }
     }
     function pos(e) { var r = sig.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, p: e.pressure || 0.5 }; }
-    sig.addEventListener("pointerdown", function (e) { e.preventDefault(); sig.setPointerCapture(e.pointerId); drawing = true; last = pos(e); });
+    function markSigned() { if (!signed) { signed = true; $("sig-ph").hidden = true; setBad("signature", false); } sigButtons(); }
+    sig.addEventListener("pointerdown", function (e) { if (accepted) return; e.preventDefault(); sig.setPointerCapture(e.pointerId); drawing = true; last = pos(e); });
     sig.addEventListener("pointermove", function (e) {
-      if (!drawing) return;
+      if (!drawing || accepted) return;
       var p = pos(e);
       sctx.lineWidth = 1.5 + 2.5 * (e.pointerType === "pen" ? p.p : 0.5);
       sctx.beginPath(); sctx.moveTo(last.x, last.y); sctx.lineTo(p.x, p.y); sctx.stroke();
-      last = p;
-      if (!signed) { signed = true; $("sig-ph").hidden = true; setBad("signature", false); }
+      last = p; markSigned();
     });
     ["pointerup", "pointercancel", "pointerleave"].forEach(function (t) { sig.addEventListener(t, function () { drawing = false; }); });
-    function clearSig() { signed = false; sctx.clearRect(0, 0, sig.width, sig.height); $("sig-ph").hidden = false; $("sig-file").value = ""; }
+    function clearSig() { signed = false; accepted = false; sctx.clearRect(0, 0, sig.width, sig.height); $("sig-ph").hidden = false; $("sig-file").value = ""; sigButtons(); }
     $("sig-clear").addEventListener("click", clearSig);
+    $("sig-redo").addEventListener("click", clearSig);
+    $("sig-accept").addEventListener("click", function () { if (signed) { accepted = true; sigButtons(); setBad("signature", false); } });
     $("sig-upload").addEventListener("click", function () { $("sig-file").click(); });
     $("sig-file").addEventListener("change", function () {
       var f = this.files && this.files[0]; if (!f) return;
@@ -499,7 +558,7 @@
           sctx.clearRect(0, 0, sig.width, sig.height);
           var s = Math.min(r.width / im.width, r.height / im.height), w = im.width * s, h = im.height * s;
           sctx.drawImage(im, (r.width - w) / 2, (r.height - h) / 2, w, h);
-          signed = true; $("sig-ph").hidden = true; setBad("signature", false);
+          markSigned();
         };
         im.src = rd.result;
       };
@@ -521,18 +580,17 @@
 
     function collect() {
       var t = $("transactionType").value;
-      var age = parseInt($("age").value, 10);
       return {
         name: $("name").value.replace(/\s+/g, " ").trim(),
         contact: normPhone($("contact").value),
         email: $("email").value.trim(),
-        age: age,
+        age: parseInt($("age").value, 10),
         senior: senior(),
         pwd: radio("pwd"),
         gender: radio("gender"),
         clientType: radio("clientType"),
         region: $("region").value,
-        transactionType: t === "Iba pa" ? ("Iba pa: " + $("transactionOther").value.trim()) : t,
+        transactionType: t === "Other" ? ("Other: " + $("transactionOther").value.trim()) : t,
         purpose: $("purpose").value.replace(/\s+/g, " ").trim(),
         website: $("website").value
       };
@@ -549,7 +607,7 @@
       check("clientType", !!d.clientType);
       check("region", !!d.region);
       check("transactionType", !!$("transactionType").value);
-      if ($("transactionType").value === "Iba pa") check("transactionOther", $("transactionOther").value.trim().length >= 2);
+      if ($("transactionType").value === "Other") check("transactionOther", $("transactionOther").value.trim().length >= 2);
       check("purpose", d.purpose.length >= 3);
       check("photo", !!photo);
       check("signature", signed);
@@ -563,29 +621,30 @@
       e.preventDefault();
       if (busy) return;
       var d = collect();
-      if (!validate(d)) { showAlert("May kulang o maling sagot. Tingnan ang mga nakapula."); return; }
+      if (!validate(d)) { showAlert("Some answers are missing or need fixing. Check the fields marked in red."); return; }
+      if (signed && !accepted) { accepted = true; sigButtons(); } // a drawn signature counts even if Accept wasn't pressed
       d.photoDataUrl = photo; d.signatureDataUrl = sigData();
-      busy = true; var btn = $("submit"); btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.textContent = "Isinusumite…";
+      busy = true; var btn = $("submit"); btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.textContent = "Submitting…";
       fetch(SAVE_URL, { method: "POST", body: JSON.stringify(d), redirect: "follow" })
         .then(function (r) { return r.json(); })
         .then(function (res) {
           if (res && res.status === "ok") { done(res); }
-          else showAlert("Hindi naisumite: " + ((res && res.message) || "hindi alam na error") + ". Pakisubukan ulit o lumapit sa staff.");
+          else showAlert("Not submitted: " + ((res && res.message) || "unknown error") + ". Please try again or ask the staff for help.");
         })
-        .catch(function () { showAlert("Hindi makakonekta sa server. Tingnan ang internet at pindutin ulit ang Isumite."); })
-        .then(function () { busy = false; btn.disabled = false; btn.removeAttribute("aria-busy"); btn.innerHTML = 'Isumite <span class="sub">· Submit</span>'; });
+        .catch(function () { showAlert("Can't reach the server. Check the internet connection and press Submit again."); })
+        .then(function () { busy = false; btn.disabled = false; btn.removeAttribute("aria-busy"); btn.textContent = "Submit"; });
     });
     function showAlert(t) { var a = $("alert"); a.textContent = t; a.classList.add("on"); a.scrollIntoView({ behavior: "smooth", block: "center" }); }
 
     var doneTimer = null;
     function done(res) {
-      $("done-count").textContent = res && res.todayCount ? ("Ikaw ang bisita #" + res.todayCount + " ngayong araw.") : "";
+      $("done-count").textContent = res && res.todayCount ? ("You are visitor #" + res.todayCount + " today.") : "";
       $("done").classList.add("on"); $("next").focus();
       doneTimer = setTimeout(reset, DONE_RESET_MS);
     }
     function reset() {
       clearTimeout(doneTimer);
-      form.reset(); fill($("region"), REGIONS, null, DEFAULT_REGION); fill($("transactionType"), SERVICES, "Pumili…");
+      form.reset(); fill($("region"), REGIONS, null, DEFAULT_REGION); fill($("transactionType"), SERVICES, "Choose a service…");
       $("other-wrap").hidden = true; senior(); retake(); clearSig();
       form.querySelectorAll(".bad").forEach(function (x) { x.classList.remove("bad"); });
       $("alert").classList.remove("on"); $("done").classList.remove("on");
@@ -593,12 +652,12 @@
     }
     $("next").addEventListener("click", reset);
 
-    // Clear a half-filled form if the client walks away.
+    // Clear a half-filled form if the visitor walks away.
     var idle = null;
     function poke() { clearTimeout(idle); idle = setTimeout(function () { if ($("name").value || photo || signed) reset(); }, IDLE_RESET_MS); }
     ["pointerdown", "keydown", "input"].forEach(function (t) { document.addEventListener(t, poke, true); });
 
-    sizeSig();
+    sizeSig(); sigButtons();
     startCam(savedCam());
     document.addEventListener("visibilitychange", function () { if (!document.hidden && !stream && !photo) startCam(savedCam()); });
   })();
