@@ -411,7 +411,13 @@
       camMsg.textContent = text; camMsg.hidden = !text; $("guide").hidden = !!text || !!photo;
       $("cam-retry").hidden = !retry; $("snap").disabled = !!text;
     }
-    function stopCam() { if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; } imageCapture = null; stillSize = null; }
+    var PREVIEW = { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } };
+    var fullSize = null;
+    function bestPhotoSize() {
+      if (stillSize && (!fullSize || stillSize.w >= fullSize.w)) return stillSize;
+      return fullSize;
+    }
+    function stopCam() { if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; } imageCapture = null; stillSize = null; fullSize = null; }
     function startCam(deviceId) {
       stopCam();
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -419,8 +425,10 @@
       }
       if (!window.isSecureContext) { camMessage("The camera only works when this page is opened over https://.", false); return; }
       camMessage("Starting the camera…", false);
-      // Ask high; the browser picks the closest mode the webcam supports.
-      var v = { width: { ideal: 4096 }, height: { ideal: 2160 } };
+      // Live preview at a smooth mode (Full HD, 30 fps). Webcams drop to a few frames per
+      // second at their top resolution, which makes the picture jerk when people move.
+      // The photo itself is still taken at the camera's full resolution (see capture()).
+      var v = { width: PREVIEW.width, height: PREVIEW.height, frameRate: PREVIEW.frameRate };
       if (deviceId) v.deviceId = { exact: deviceId }; else v.facingMode = "user";
       navigator.mediaDevices.getUserMedia({ video: v, audio: false }).then(function (s) {
         stream = s; video.srcObject = s;
@@ -442,14 +450,13 @@
         else camMessage("The camera couldn't start (" + (n || "error") + ").", true);
       });
     }
-    // Push the live video to the largest size the webcam reports, and set up full-resolution stills where supported.
+    // Note the largest size the webcam supports (used only at the moment a photo is taken),
+    // and set up full-resolution stills where the browser supports them.
     function maximize(track) {
       var tasks = [];
       try {
         var caps = track.getCapabilities ? track.getCapabilities() : {};
-        if (caps.width && caps.height && caps.width.max && caps.height.max) {
-          tasks.push(track.applyConstraints({ width: { ideal: caps.width.max }, height: { ideal: caps.height.max } }).catch(function () {}));
-        }
+        if (caps.width && caps.height && caps.width.max && caps.height.max) fullSize = { w: caps.width.max, h: caps.height.max };
       } catch (e) {}
       if ("ImageCapture" in window) {
         try {
@@ -462,9 +469,10 @@
       return Promise.all(tasks);
     }
     function showRes() {
-      if (!video.videoWidth) return;
+      if (!video.videoWidth || photo) return;
       var t = "Camera: " + video.videoWidth + " × " + video.videoHeight;
-      if (stillSize && stillSize.w > video.videoWidth) t += " · photos up to " + stillSize.w + " × " + (stillSize.h || "?");
+      var best = bestPhotoSize();
+      if (best && best.w > video.videoWidth) t += " · photos at " + best.w + " × " + (best.h || "?");
       $("cam-res").textContent = t;
     }
     function listCams() {
@@ -500,12 +508,33 @@
       if (!video.videoWidth) { camMessage("The camera isn't ready yet. Try again.", true); return; }
       $("snap").disabled = true;
       var done = function () { $("snap").disabled = false; };
-      // Full sensor still where the browser supports it; otherwise the largest video frame.
-      if (imageCapture && stillSize && stillSize.w > video.videoWidth) {
+      // Full sensor still where the browser supports it; otherwise switch the webcam to its
+      // largest mode for a moment, grab one frame, and go back to the smooth preview.
+      if (imageCapture && stillSize && stillSize.w > video.videoWidth && (!fullSize || stillSize.w >= fullSize.w)) {
         imageCapture.takePhoto({ imageWidth: stillSize.w, imageHeight: stillSize.h }).then(createImageBitmap).then(function (bmp) {
           usePhoto(toJpeg(bmp, bmp.width, bmp.height));
-        }).catch(function () { usePhoto(frameFromVideo()); }).then(done);
-      } else { usePhoto(frameFromVideo()); done(); }
+        }).catch(function () { return fullFrame().then(usePhoto); }).then(done, done);
+      } else { fullFrame().then(usePhoto).then(done, done); }
+    }
+    function fullFrame() {
+      var track = stream && stream.getVideoTracks()[0];
+      if (!track || !fullSize || fullSize.w <= video.videoWidth || !track.applyConstraints) return Promise.resolve(frameFromVideo());
+      var back = function () { return track.applyConstraints(PREVIEW).catch(function () {}); };
+      return track.applyConstraints({ width: { ideal: fullSize.w }, height: { ideal: fullSize.h } })
+        .then(function () { var st = track.getSettings ? track.getSettings() : {}; return waitForSize(st.width || fullSize.w); })
+        .then(function () { var d = frameFromVideo(); return back().then(function () { return d; }); },
+              function () { return back().then(frameFromVideo); });
+    }
+    // Wait until the video shows frames at the new size (the webcam needs a moment to switch).
+    function waitForSize(w) {
+      return new Promise(function (resolve) {
+        var t0 = Date.now(), frames = 0;
+        (function tick() {
+          if (video.videoWidth >= w) frames++;
+          if (frames >= 3 || Date.now() - t0 > 2500) return resolve();
+          if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(tick); else setTimeout(tick, 60);
+        })();
+      });
     }
     $("snap").addEventListener("click", capture);
     function retake() {
