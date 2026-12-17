@@ -56,6 +56,8 @@ Keep the redirects temporary (not permanent), so browsers don't cache the old ad
 Staging (test) verify app is already forwarded at `/v-test/<code>`; test QR codes use that address (staff app Settings → QR address `https://dhsudr10.axiomaip.com/v-test/`). Production gets `/v/` when it is deployed.
 
 ## PACDO Kiosk (/kiosk)
+Short links (redirects in `vercel.json`): `https://dhsudr10.axiomaip.com/hris` opens the HRIS and `https://dhsudr10.axiomaip.com/schedule-handler` opens the Schedule Handler (both the dhsud.gov.ph Apps Script links). If a deployment ID changes, update it there only.
+
 `kiosk.html` is the Walk-in Client E-Logbook form for the PACDO kiosk laptop, served at `https://dhsudr10.axiomaip.com/kiosk`. It is listed in the landing page services as "PACDO Kiosk".
 
 It is hosted here, not inside Apps Script, because Google's Apps Script page frame does not grant camera permission, so a webcam can't open there. The page sends each visit to the existing Apps Script web app, which saves the photo and signature to Drive and adds a row to the "Responses" tab of the Walk-in Client E-Logbook sheet, in the same 16 columns as before.

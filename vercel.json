@@ -71,6 +71,16 @@
   ],
   "redirects": [
     {
+      "source": "/hris",
+      "destination": "https://script.google.com/a/macros/dhsud.gov.ph/s/AKfycbytgedho-7hIDflpHZJnxuP8T6pmHYCXIQOf3jJj6k3EqH5UTDGvqs6-Fk0WfBMTnX8/exec",
+      "permanent": false
+    },
+    {
+      "source": "/schedule-handler",
+      "destination": "https://script.google.com/a/macros/dhsud.gov.ph/s/AKfycbyGJARie72Leaa-RxAVVa3-uftojHrOOlkXr9Sfy2VlLyRPACJl4KHk2l7zYziIITSw/exec",
+      "permanent": false
+    },
+    {
       "source": "/v/:code",
       "destination": "https://script.google.com/a/macros/dhsud.gov.ph/s/AKfycbwc_1owCrDUlmp2AZ0nOlhb5mKTLsqus2cY3CfwS1ykqlihKV17Ccz_rQjE_ASUgHitBw/exec?code=:code",
       "permanent": false
