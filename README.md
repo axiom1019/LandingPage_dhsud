@@ -56,7 +56,7 @@ Keep the redirects temporary (not permanent), so browsers don't cache the old ad
 Staging (test) verify app is already forwarded at `/v-test/<code>`; test QR codes use that address (staff app Settings → QR address `https://dhsudr10.axiomaip.com/v-test/`). Production gets `/v/` when it is deployed.
 
 ## PACDO Kiosk (/kiosk)
-Short links (redirects in `vercel.json`): `https://dhsudr10.axiomaip.com/hris` opens the HRIS and `https://dhsudr10.axiomaip.com/schedule-handler` opens the Schedule Handler (both the dhsud.gov.ph Apps Script links). If a deployment ID changes, update it there only.
+`hris.html` and `schedule-handler.html` show the HRIS and the Schedule Handler (Apps Script) full screen at `https://dhsudr10.axiomaip.com/hris` and `/schedule-handler`, so the address stays short like `/kiosk`. Both apps allow this with `XFrameOptionsMode.ALLOWALL` in `doGet`. If a deployment ID changes, update `APP` in that page.
 
 `kiosk.html` is the Walk-in Client E-Logbook form for the PACDO kiosk laptop, served at `https://dhsudr10.axiomaip.com/kiosk`. It is listed in the landing page services as "PACDO Kiosk".
 
